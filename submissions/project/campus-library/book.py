@@ -1,17 +1,30 @@
 class Book:
-    def __init__(self, title, author, copies=1):
+    def __init__(self, title: str, author: str, copies: int):
         self.title = title
         self.author = author
-        self.copies = copies
+        if copies < 0:
+            raise ValueError("copies cannot be negative")
+        self._copies = copies
 
-    def borrow(self):
-        if self.copies > 0:
-            self.copies -= 1
-            return True
-        return False
+    @property
+    def available(self) -> int:
+        return self._copies
 
-    def give_back(self):
-        self.copies += 1
+    @classmethod
+    def from_line(cls, line: str) -> "Book":
+        parts = [part.strip() for part in line.split(";")]
+        if len(parts) != 3:
+            raise ValueError(f"Invalid book line format: {line!r}")
+        title, author, copies_str = parts
+        return cls(title, author, int(copies_str))
 
-    def describe(self):
-        return f"{self.title} by {self.author} ({self.copies} available)"
+    def borrow(self) -> None:
+        if self._copies <= 0:
+            raise ValueError(f"No copies available for '{self.title}'")
+        self._copies -= 1
+
+    def return_book(self) -> None:
+        self._copies += 1
+
+    def describe(self) -> str:
+        return f"{self.title} by {self.author} ({self.available} available)"
